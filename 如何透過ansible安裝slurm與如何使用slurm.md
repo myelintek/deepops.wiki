@@ -90,29 +90,71 @@ ansible-playbook -i config/inventory.yaml playbooks/slurm-addons.yml --become
 ```
 
 # 2. 如何使用Slurm
-## 將hpc-benchmarks儲存成hpc-benchmarks:25.02.sif.
+## 將hpc-benchmarks儲存成hpc-benchmarks:21.4-hpl.sif.
 ```bash
 cd ~
 mkdir nvidia
 cd nvidia
-sudo singularity pull --docker-login hpc-benchmarks:25.02.sif docker://nvcr.io/nvidia/hpc-benchmarks:25.02
+sudo singularity pull --docker-login hpc-benchmarks:21.4-hpl.sif docker://nvcr.io/nvidia/hpc-benchmarks:21.4-hpl
 ```
 
-## (Optional) 透過singularity運作HPC testing
+## 編輯可運作於1個GPU的.dat範例 (Ps, Qs需為1)
+HPL-1GPU.dat (放置於/home/mlsteam/nvidia/dat-files/HPL-1GPU.dat)
 ```bash
-singularity run --nv "/home/mlsteam/nvidia/hpc-benchmarks:25.02.sif" env LD_LIBRARY_PATH=/workspace/lib/nvshmem:/workspace/lib/omp:/.singularity.d/libs:${LD_LIBRARY_PATH} /workspace/hpl.sh --dat hpl-linux-x86_64/sample-dat/HPL-1GPU.dat
+HPLinpack benchmark input file
+Innovative Computing Laboratory, University of Tennessee
+HPL.out      output file name (if any)
+6            device out (6=stdout,7=stderr,file)
+1            # of problems sizes (N)
+10960        Ns
+1            # of NBs
+288          NBs
+0            PMAP process mapping (0=Row-,1=Column-major)
+1            # of process grids (P x Q)
+1            Ps
+1            Qs
+16.0         threshold
+1            # of panel fact
+0 1 2        PFACTs (0=left, 1=Crout, 2=Right)
+1            # of recursive stopping criterium
+2 8          NBMINs (>= 1)
+1            # of panels in recursion
+2            NDIVs
+1            # of recursive panel fact.
+0 1 2        RFACTs (0=left, 1=Crout, 2=Right)
+1            # of broadcast
+3 2          BCASTs (0=1rg,1=1rM,2=2rg,3=2rM,4=Lng,5=LnM)
+1            # of lookahead depth
+1 0          DEPTHs (>=0)
+1            SWAP (0=bin-exch,1=long,2=mix)
+192          swapping threshold
+1            L1 in (0=transposed,1=no-transposed) form
+0            U  in (0=transposed,1=no-transposed) form
+0            Equilibration (0=no,1=yes)
+8            memory alignment in double (> 0)
 ```
 
-## 建立sbatch要運作的script檔 - hpc-test.sh
+## (Optional) 如何進入singularity shell運作HPC benchmark
+```bash
+/usr/local/bin/singularity shell --nv "/home/mlsteam/nvidia/hpc-benchmarks:21.4-hpl.sif"
+
+cd /workspace/hpl-linux-x86_64
+./xhpl /home/mlsteam/nvidia/dat-files/HPL-1GPU.dat
+```
+
+## 編寫需要透過sbatch運作的script
+hpc-test.sh
 ```bash
 #!/bin/bash
 #SBATCH --job-name=hpc-test
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=8
+#SBATCH --cpus-per-task=1
+#SBATCH --gres=gpu:1
 
-/usr/local/bin/singularity run --nv "/home/mlsteam/nvidia/hpc-benchmarks:25.02.sif" env LD_LIBRARY_PATH=/workspace/lib/nvshmem:/workspace/lib/omp:/.singularity.d/libs:${LD_LIBRARY_PATH} /workspace/hpl.sh --dat /workspace/hpl-linux-x86_64/sample-dat/HPL-1GPU.dat
+/usr/local/bin/singularity run --nv "/home/mlsteam/nvidia/hpc-benchmarks:21.4-hpl.sif" /workspace/hpl-linux-x86_64/xhpl /home/mlsteam/nvidia/dat-files/HPL-1GPU.dat
 ```
+
 ## 透過sbatch運作HPC testing
 ```bash
 sbatch hpc-test.sh
