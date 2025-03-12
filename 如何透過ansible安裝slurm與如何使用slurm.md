@@ -191,3 +191,10 @@ docker run -i -t nvcr.io/nvidia/hpc-benchmarks:25.02 /bin/bash
 # ./hpcg-linux-x86_64/sample-dat
 # ./hpl-linux-x86_64/sample-dat
 ```
+
+## 如何查HPC-benchmarks舊說明網頁
+https://archive.org/
+
+search "https://catalog.ngc.nvidia.com/orgs/nvidia/containers/hpc-benchmarks"
+
+https://web.archive.org/web/20220301000000*/https://catalog.ngc.nvidia.com/orgs/nvidia/containers/hpc-benchmarks
