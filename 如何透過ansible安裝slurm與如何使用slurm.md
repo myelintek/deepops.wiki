@@ -86,6 +86,12 @@ ansible-playbook -l slurm-cluster -e '{"slurm_force_rebuild": true}' -i config/i
 
 ## 安裝Slurm addons - singularity
 ```bash
+
+# 開啓安裝singularity選項,需要修改config/group_vars/slurm-cluster.yml
+# 將slurm_cluster_install_singularity: false
+# 改為
+# slurm_cluster_install_singularity: true
+
 ansible-playbook -i config/inventory.yaml playbooks/slurm-addons.yml --become
 ```
 
