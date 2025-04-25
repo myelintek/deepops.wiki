@@ -85,13 +85,6 @@ slurm-cluster:
 # 改為 slurm_pam_lib_dir: /lib/aarch64-linux-gnu/security
 ```
 
-## slurm-addons啓動安裝singularity
-```bash
-# Edit deepops/config/group_vars/slurm-cluster.yml
-# 將 slurm_cluster_install_singularity: no
-# 改為 config/group_vars/slurm-cluster.yml: slurm_cluster_install_singularity: yes
-```
-
 ## 在ARM的機器有些driver需要使用開放版,但nvidia utils未支援開放版,故將其強制改為封閉版
 ```bash
 # Edit deepops/roles/galaxy/nvidia.nvidia_driver/defaults/main.yml
@@ -133,4 +126,13 @@ ansible-playbook -l slurm-cluster -e '{"slurm_force_rebuild": true}' -i config/i
 ```bash
 sudo service slurmctld restart
 sudo service slurmd restart
+```
+
+## slurm-addons啓動安裝singularity
+```bash
+# Edit deepops/config/group_vars/slurm-cluster.yml
+# 將 slurm_cluster_install_singularity: no
+# 改為 config/group_vars/slurm-cluster.yml: slurm_cluster_install_singularity: yes
+
+ansible-playbook -i config/inventory.yaml playbooks/slurm-addons.yml --become
 ```
