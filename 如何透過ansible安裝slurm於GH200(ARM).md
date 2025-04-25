@@ -1,5 +1,5 @@
 # 安裝Slurm
-## 環境初始化
+## 下載deepops
 ```bash
 git clone https://github.com/myelintek/deepops.git
 cd deepops/
@@ -92,15 +92,15 @@ slurm-cluster:
 # 改為 config/group_vars/slurm-cluster.yml: slurm_cluster_install_singularity: yes
 ```
 
-## 在ARM的機器有些driver需要使用開放版,但nvidia utils未支援開放版(也沒有開放版),故將其改為封閉版
+## 在ARM的機器有些driver需要使用開放版,但nvidia utils未支援開放版,故將其強制改為封閉版
 ```bash
 # Edit deepops/roles/galaxy/nvidia.nvidia_driver/defaults/main.yml
 # 將 - "nvidia-utils-{{ nvidia_driver_ubuntu_branch }}{{ nvidia_driver_ubuntu_packages_suffix }}"
 # 改為 - "nvidia-utils-{{ nvidia_driver_ubuntu_branch }}-server
 ```
 
-## 升級Nvidia driver (使用535-server-open版)
-```
+## 升級Nvidia driver (使用535的server-open版)
+```bash
 cd deepops
 ansible-playbook playbooks/nvidia-software/nvidia-driver.yml -i config/inventory.yaml -e nvidia_driver_ubuntu_branch="535" -e nvidia_driver_ubuntu_packages_suffix="-server-open"
 # 完成後會自動重開機
@@ -111,7 +111,7 @@ ansible-playbook playbooks/nvidia-software/nvidia-driver.yml -i config/inventory
 ansible-playbook -l slurm-cluster -e '{"slurm_force_rebuild": true}' -i config/inventory.yaml playbooks/slurm-cluster/nhc.yml -e ansible_architecture=arm64
 ```
 
-## nhc有找不到sshd服務問題(但實際該服務存在),故先關閉sshd檢查
+## nhc有找不到sshd服務問題,原因未知(但實際sshd服務正常),故先關閉sshd檢查
 ```bash
 # Edit /etc/nhc/nhc.conf 
 # 拿掉"   * || check_ps_service -u root -S sshd"
