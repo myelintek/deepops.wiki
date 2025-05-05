@@ -136,3 +136,14 @@ sudo service slurmd restart
 
 ansible-playbook -i config/inventory.yaml playbooks/slurm-addons.yml --become
 ```
+
+## 關閉prolog script
+```bash
+vi /etc/slurm/slurm.conf
+原本: Prolog=/etc/slurm/prolog.sh
+改為: #Prolog=/etc/slurm/prolog.sh
+
+sudo service slurmctld restart
+sudo service slurmd restart
+sudo scontrol update nodename=slurm state=resume
+```
