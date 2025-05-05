@@ -52,7 +52,6 @@ slurm-metric:
 slurm-login:
   children:
     slurm-master:
-
 slurm-cluster:
   children:
     slurm-master:
@@ -105,7 +104,7 @@ sudo singularity pull --docker-login hpc-benchmarks:21.4-hpl.sif docker://nvcr.i
 ```
 
 ## 編輯可運作於1個GPU的.dat範例 (Ps, Qs需為1)
-HPL-1GPU.dat (放置於/home/mlsteam/nvidia/dat-files/HPL-1GPU.dat)
+HPL-1GPU.dat (放置於/home/ubuntu/nvidia/dat-files/HPL-1GPU.dat)
 ```bash
 HPLinpack benchmark input file
 Innovative Computing Laboratory, University of Tennessee
@@ -142,10 +141,10 @@ HPL.out      output file name (if any)
 
 ## (Optional) 如何進入singularity shell運作HPC benchmark
 ```bash
-/usr/local/bin/singularity shell --nv "/home/mlsteam/nvidia/hpc-benchmarks:21.4-hpl.sif"
+/usr/local/bin/singularity shell --nv "/home/ubuntu/nvidia/hpc-benchmarks:21.4-hpl.sif"
 
 cd /workspace/hpl-linux-x86_64
-./xhpl /home/mlsteam/nvidia/dat-files/HPL-1GPU.dat
+./xhpl /home/ubuntu/nvidia/dat-files/HPL-1GPU.dat
 ```
 
 ## 編寫需要透過sbatch運作的script
@@ -158,7 +157,8 @@ hpc-test.sh
 #SBATCH --cpus-per-task=1
 #SBATCH --gres=gpu:1
 
-/usr/local/bin/singularity run --nv "/home/mlsteam/nvidia/hpc-benchmarks:21.4-hpl.sif" /workspace/hpl-linux-x86_64/xhpl /home/mlsteam/nvidia/dat-files/HPL-1GPU.dat
+#/usr/local/bin/singularity run --nv "/home/[USER]/nvidia/hpc-benchmarks:21.4-hpl.sif" /workspace/hpl-linux-x86_64/xhpl /home/[USER]/nvidia/dat-files/HPL-1GPU.dat
+/usr/local/bin/singularity run --nv "/home/ubuntu/nvidia/hpc-benchmarks:21.4-hpl.sif" /workspace/hpl-linux-x86_64/xhpl /home/ubuntu/nvidia/dat-files/HPL-1GPU.dat
 ```
 
 ## 透過sbatch運作HPC testing
